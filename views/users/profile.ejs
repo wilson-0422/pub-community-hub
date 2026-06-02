@@ -1,0 +1,84 @@
+<div class="profile-page">
+  <div class="profile-header">
+    <div class="profile-avatar">
+      <span class="avatar-large"><%= profileUser.username.charAt(0).toUpperCase() %></span>
+    </div>
+    <div class="profile-info">
+      <h1><%= profileUser.username %></h1>
+      <p class="profile-email"><%= profileUser.email %></p>
+      <p class="profile-bio"><%= profileUser.bio || '这个人很懒，还没有写简介...' %></p>
+      <p class="profile-join-time">加入于 <%= new Date(profileUser.created_at).toLocaleDateString('zh-CN') %></p>
+      <% if (profileUser.role === 'admin') { %>
+        <span class="badge badge-admin">管理员</span>
+      <% } %>
+    </div>
+    <% if (isOwner) { %>
+      <button class="btn btn-outline btn-edit-profile" onclick="toggleEditForm()">编辑资料</button>
+    <% } %>
+  </div>
+
+  <% if (isOwner) { %>
+    <div class="edit-profile-form" id="editProfileForm" style="display: none;">
+      <h3>编辑个人资料</h3>
+      <form id="profileForm">
+        <div class="form-group">
+          <label for="email">邮箱</label>
+          <input type="email" id="email" name="email" value="<%= profileUser.email %>">
+        </div>
+        <div class="form-group">
+          <label for="bio">个人简介</label>
+          <textarea id="bio" name="bio" rows="3"><%= profileUser.bio %></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">保存</button>
+          <button type="button" class="btn btn-outline" onclick="toggleEditForm()">取消</button>
+        </div>
+      </form>
+    </div>
+  <% } %>
+
+  <div class="profile-stats">
+    <div class="stat-item">
+      <span class="stat-number"><%= stats.postCount %></span>
+      <span class="stat-label">帖子</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number"><%= stats.commentCount %></span>
+      <span class="stat-label">评论</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number"><%= stats.likeCount %></span>
+      <span class="stat-label">点赞</span>
+    </div>
+  </div>
+
+  <section class="profile-posts">
+    <h2>发布的帖子</h2>
+    <% if (posts && posts.length > 0) { %>
+      <% posts.forEach(function(post) { %>
+        <article class="post-card">
+          <div class="post-card-header">
+            <h3><a href="/posts/<%= post.id %>"><%= post.title %></a></h3>
+            <div class="post-meta">
+              <span class="post-time"><%= new Date(post.created_at).toLocaleDateString('zh-CN') %></span>
+            </div>
+          </div>
+          <div class="post-card-footer">
+            <span class="post-stat"><%= post.view_count %> 浏览</span>
+            <span class="post-stat"><%= post.like_count %> 点赞</span>
+            <span class="post-stat"><%= post.comment_count %> 评论</span>
+          </div>
+        </article>
+      <% }) %>
+    <% } else { %>
+      <p class="empty-message">还没有发布任何帖子</p>
+    <% } %>
+  </section>
+</div>
+
+<script>
+function toggleEditForm() {
+  const form = document.getElementById('editProfileForm');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+</script>

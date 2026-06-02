@@ -1,0 +1,81 @@
+<div class="dashboard">
+  <section class="hero">
+    <h1>欢迎来到社区交流平台</h1>
+    <p>分享知识，交流经验，共同成长</p>
+    <% if (!currentUser) { %>
+      <div class="hero-actions">
+        <a href="/users/register" class="btn btn-primary">立即注册</a>
+        <a href="/users/login" class="btn btn-outline">登录</a>
+      </div>
+    <% } else { %>
+      <div class="hero-actions">
+        <a href="/posts/create" class="btn btn-primary">发布帖子</a>
+        <a href="/posts" class="btn btn-outline">浏览帖子</a>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-number"><%= totalPosts %></span>
+      <span class="stat-label">帖子</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number"><%= totalUsers %></span>
+      <span class="stat-label">用户</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number"><%= tags.length %></span>
+      <span class="stat-label">标签</span>
+    </div>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="recent-posts">
+      <h2>最新帖子</h2>
+      <% if (recentPosts && recentPosts.length > 0) { %>
+        <% recentPosts.forEach(function(post) { %>
+          <article class="post-card">
+            <div class="post-card-header">
+              <h3><a href="/posts/<%= post.id %>"><%= post.title %></a></h3>
+              <div class="post-meta">
+                <span class="post-author">by <a href="/users/<%= post.user_id %>"><%= post.username %></a></span>
+                <span class="post-time"><%= new Date(post.created_at).toLocaleDateString('zh-CN') %></span>
+              </div>
+            </div>
+            <div class="post-card-footer">
+              <span class="post-stat"><%= post.view_count %> 浏览</span>
+              <span class="post-stat"><%= post.like_count %> 点赞</span>
+              <span class="post-stat"><%= post.comment_count %> 评论</span>
+              <div class="post-tags">
+                <% if (post.tags && post.tags.length > 0) { %>
+                  <% post.tags.forEach(function(tag) { %>
+                    <span class="tag"><%= tag %></span>
+                  <% }) %>
+                <% } %>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      <% } else { %>
+        <p class="empty-message">暂无帖子，快来发布第一篇吧！</p>
+      <% } %>
+      <a href="/posts" class="btn btn-outline btn-block">查看全部帖子</a>
+    </section>
+
+    <aside class="sidebar">
+      <section class="tag-cloud">
+        <h3>热门标签</h3>
+        <div class="tags">
+          <% if (tags && tags.length > 0) { %>
+            <% tags.forEach(function(tag) { %>
+              <a href="/posts?tagId=<%= tag.id %>" class="tag tag-link"><%= tag.name %> (<%= tag.post_count %>)</a>
+            <% }) %>
+          <% } else { %>
+            <p>暂无标签</p>
+          <% } %>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

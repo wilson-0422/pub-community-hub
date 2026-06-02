@@ -1,0 +1,116 @@
+<div class="post-detail">
+  <article class="post-content">
+    <header class="post-header">
+      <h1><%= post.title %></h1>
+      <div class="post-meta">
+        <a href="/users/<%= post.user_id %>" class="author-link">
+          <span class="avatar"><%= post.username.charAt(0).toUpperCase() %></span>
+          <span><%= post.username %></span>
+        </a>
+        <span class="post-time">发布于 <%= new Date(post.created_at).toLocaleString('zh-CN') %></span>
+        <% if (post.updated_at !== post.created_at) { %>
+          <span class="post-time">更新于 <%= new Date(post.updated_at).toLocaleString('zh-CN') %></span>
+        <% } %>
+        <span class="post-stat"><%= post.view_count %> 浏览</span>
+      </div>
+      <div class="post-tags">
+        <% if (post.tags && post.tags.length > 0) { %>
+          <% post.tags.forEach(function(tag) { %>
+            <a href="/posts?tagId=&tag=<%= tag %>" class="tag tag-link"><%= tag %></a>
+          <% }) %>
+        <% } %>
+      </div>
+    </header>
+
+    <div class="post-body">
+      <% post.content.split('\n').forEach(function(line) { %>
+        <% if (line.startsWith('## ')) { %>
+          <h2><%= line.substring(3) %></h2>
+        <% } else if (line.startsWith('- ')) { %>
+          <li><%= line.substring(2) %></li>
+        <% } else if (line.trim() === '') { %>
+          <br>
+        <% } else { %>
+          <p><%= line %></p>
+        <% } %>
+      <% }) %>
+    </div>
+
+    <div class="post-actions">
+      <button class="btn-like <%= post.liked_by_current_user ? 'liked' : '' %>" data-target-id="<%= post.id %>" data-target-type="post">
+        <span class="like-icon"><%= post.liked_by_current_user ? '❤️' : '🤍' %></span>
+        <span class="like-count"><%= post.like_count %></span> 点赞
+      </button>
+      <% if (currentUser && (currentUser.id === post.user_id || currentUser.role === 'admin')) { %>
+        <a href="/posts/<%= post.id %>/edit" class="btn btn-outline">编辑</a>
+        <button class="btn btn-danger btn-delete-post" data-post-id="<%= post.id %>">删除</button>
+      <% } %>
+    </div>
+  </article>
+
+  <section class="comments-section">
+    <h2>评论 (<%= comments.length %>)</h2>
+
+    <% if (currentUser) { %>
+      <form class="comment-form" id="commentForm">
+        <textarea name="content" placeholder="写下你的评论..." rows="3" required></textarea>
+        <input type="hidden" name="postId" value="<%= post.id %>">
+        <button type="submit" class="btn btn-primary">发表评论</button>
+      </form>
+    <% } else { %>
+      <p class="login-hint"><a href="/users/login">登录</a>后可以发表评论</p>
+    <% } %>
+
+    <div class="comments-list">
+      <% comments.forEach(function(comment) { %>
+        <div class="comment" data-comment-id="<%= comment.id %>">
+          <div class="comment-header">
+            <a href="/users/<%= comment.user_id %>" class="comment-author">
+              <span class="avatar-small"><%= comment.username.charAt(0).toUpperCase() %></span>
+              <span><%= comment.username %></span>
+            </a>
+            <span class="comment-time"><%= new Date(comment.created_at).toLocaleString('zh-CN') %></span>
+          </div>
+          <div class="comment-body">
+            <p><%= comment.content %></p>
+          </div>
+          <div class="comment-actions">
+            <button class="btn-like btn-like-comment <%= currentUser && hasUserLiked ? 'liked' : '' %>" data-target-id="<%= comment.id %>" data-target-type="comment">
+              <span class="like-icon">🤍</span>
+              <span class="like-count"><%= comment.like_count %></span>
+            </button>
+            <% if (currentUser) { %>
+              <button class="btn-reply btn btn-sm btn-outline" data-parent-id="<%= comment.id %>" data-post-id="<%= post.id %>">回复</button>
+            <% } %>
+            <% if (currentUser && (currentUser.id === comment.user_id || currentUser.role === 'admin')) { %>
+              <button class="btn btn-sm btn-danger btn-delete-comment" data-comment-id="<%= comment.id %>">删除</button>
+            <% } %>
+          </div>
+          <% if (comment.replies && comment.replies.length > 0) { %>
+            <div class="replies">
+              <% comment.replies.forEach(function(reply) { %>
+                <div class="comment reply" data-comment-id="<%= reply.id %>">
+                  <div class="comment-header">
+                    <a href="/users/<%= reply.user_id %>" class="comment-author">
+                      <span class="avatar-small"><%= reply.username.charAt(0).toUpperCase() %></span>
+                      <span><%= reply.username %></span>
+                    </a>
+                    <span class="comment-time"><%= new Date(reply.created_at).toLocaleString('zh-CN') %></span>
+                  </div>
+                  <div class="comment-body">
+                    <p><%= reply.content %></p>
+                  </div>
+                  <div class="comment-actions">
+                    <% if (currentUser && (currentUser.id === reply.user_id || currentUser.role === 'admin')) { %>
+                      <button class="btn btn-sm btn-danger btn-delete-comment" data-comment-id="<%= reply.id %>">删除</button>
+                    <% } %>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+</div>

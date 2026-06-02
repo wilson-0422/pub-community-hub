@@ -1,0 +1,28 @@
+<div class="form-page">
+  <h1>编辑帖子</h1>
+  <form class="post-form" method="POST" action="/posts/<%= post.id %>/edit">
+    <div class="form-group">
+      <label for="title">标题</label>
+      <input type="text" id="title" name="title" value="<%= post.title %>" required maxlength="100">
+    </div>
+    <div class="form-group">
+      <label for="content">内容</label>
+      <textarea id="content" name="content" rows="12" required><%= post.content %></textarea>
+    </div>
+    <div class="form-group">
+      <label>标签</label>
+      <div class="tag-checkboxes">
+        <% tags.forEach(function(tag) { %>
+          <label class="tag-checkbox">
+            <input type="checkbox" name="tagIds" value="<%= tag.id %>" <%= selectedTagIds.indexOf(tag.id) !== -1 ? 'checked' : '' %>>
+            <span class="tag"><%= tag.name %></span>
+          </label>
+        <% }) %>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">保存修改</button>
+      <a href="/posts/<%= post.id %>" class="btn btn-outline">取消</a>
+    </div>
+  </form>
+</div>

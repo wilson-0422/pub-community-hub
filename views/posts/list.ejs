@@ -1,0 +1,65 @@
+<div class="post-list-page">
+  <div class="page-header">
+    <h1>帖子列表</h1>
+    <% if (currentUser) { %>
+      <a href="/posts/create" class="btn btn-primary">发布帖子</a>
+    <% } %>
+  </div>
+
+  <form class="search-form" method="GET" action="/posts">
+    <div class="search-input-group">
+      <input type="text" name="keyword" value="<%= keyword %>" placeholder="搜索帖子标题或内容..." class="search-input">
+      <button type="submit" class="btn btn-primary">搜索</button>
+    </div>
+    <div class="filter-group">
+      <select name="tagId" class="tag-select" onchange="this.form.submit()">
+        <option value="">全部标签</option>
+        <% tags.forEach(function(tag) { %>
+          <option value="<%= tag.id %>" <%= tagId === tag.id ? 'selected' : '' %>><%= tag.name %> (<%= tag.post_count %>)</option>
+        <% }) %>
+      </select>
+    </div>
+  </form>
+
+  <div class="posts-grid">
+    <% if (posts && posts.length > 0) { %>
+      <% posts.forEach(function(post) { %>
+        <article class="post-card">
+          <div class="post-card-header">
+            <h3><a href="/posts/<%= post.id %>"><%= post.title %></a></h3>
+            <div class="post-meta">
+              <span class="post-author">by <a href="/users/<%= post.user_id %>"><%= post.username %></a></span>
+              <span class="post-time"><%= new Date(post.created_at).toLocaleDateString('zh-CN') %></span>
+            </div>
+          </div>
+          <div class="post-card-footer">
+            <span class="post-stat"><%= post.view_count %> 浏览</span>
+            <span class="post-stat"><%= post.like_count %> 点赞</span>
+            <span class="post-stat"><%= post.comment_count %> 评论</span>
+            <div class="post-tags">
+              <% if (post.tags && post.tags.length > 0) { %>
+                <% post.tags.forEach(function(tag) { %>
+                  <span class="tag"><%= tag %></span>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    <% } else { %>
+      <p class="empty-message">没有找到匹配的帖子</p>
+    <% } %>
+  </div>
+
+  <% if (totalPages > 1) { %>
+    <nav class="pagination">
+      <% if (page > 1) { %>
+        <a href="/posts?page=<%= page - 1 %>&keyword=<%= keyword %>&tagId=<%= tagId || '' %>" class="btn btn-outline">上一页</a>
+      <% } %>
+      <span class="page-info">第 <%= page %> / <%= totalPages %> 页 (共 <%= total %> 篇)</span>
+      <% if (page < totalPages) { %>
+        <a href="/posts?page=<%= page + 1 %>&keyword=<%= keyword %>&tagId=<%= tagId || '' %>" class="btn btn-outline">下一页</a>
+      <% } %>
+    </nav>
+  <% } %>
+</div>

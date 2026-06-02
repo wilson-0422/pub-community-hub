@@ -1,0 +1,17 @@
+<header class="site-header">
+  <nav class="nav-container">
+    <a href="/" class="site-logo">社区交流平台</a>
+    <div class="nav-links">
+      <a href="/" class="nav-link">首页</a>
+      <a href="/posts" class="nav-link">帖子</a>
+      <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+        <a href="/posts/create" class="nav-link">发布</a>
+        <a href="/users/<%= currentUser.id %>" class="nav-link"><%= currentUser.username %></a>
+        <a href="/users/logout" class="nav-link">退出</a>
+      <% } else { %>
+        <a href="/users/login" class="nav-link">登录</a>
+        <a href="/users/register" class="nav-link">注册</a>
+      <% } %>
+    </div>
+  </nav>
+</header>
